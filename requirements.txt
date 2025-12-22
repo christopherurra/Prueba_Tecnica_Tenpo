@@ -9,3 +9,4 @@ systempath==1.0.1
 pathlib==1.0.1
 jupyter==1.0.0
 pipelines==0.1.0
+ipython==8.12.2
