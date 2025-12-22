@@ -1,3 +1,5 @@
+import pandas as pd
+
 def read_fred_series(series_id: str) -> pd.DataFrame:
     """
     Lee una serie desde FRED (fredgraph.csv).
