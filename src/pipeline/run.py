@@ -1,9 +1,9 @@
-from pipeline.config import PipelineConfig
-from pipeline.io_fred import read_fred_series
-from pipeline.split import split_pre_post
-from pipeline.modeling_arima import fit_arima, forecast_counterfactual
-from pipeline.evaluation import compute_effect, summarize_effect
-from pipeline.plots import (
+from src.pipeline.config import PipelineConfig
+from src.pipeline.io_fred import read_fred_series
+from src.pipeline.split import split_pre_post
+from src.pipeline.modeling_arima import fit_arima, forecast_counterfactual
+from src.pipeline.evaluation import compute_effect, summarize_effect
+from src.pipeline.plots import (
     plot_series,
     plot_observed_vs_counterfactual,
     plot_effect,

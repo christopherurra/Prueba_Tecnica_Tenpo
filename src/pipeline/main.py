@@ -1,5 +1,5 @@
-from pipeline.config import PipelineConfig
-from pipeline.run import run_pipeline
+from src.pipeline.config import PipelineConfig
+from src.pipeline.run import run_pipeline
 
 
 if __name__ == "__main__":

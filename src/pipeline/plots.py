@@ -1,8 +1,9 @@
 import os
 import matplotlib.pyplot as plt
+from typing import Optional
 
 
-def _save_or_show(path: str | None, show: bool):
+def _save_or_show(path: Optional[str], show: bool):
     if path:
         plt.savefig(path, dpi=150, bbox_inches="tight")
         plt.close()
@@ -12,7 +13,7 @@ def _save_or_show(path: str | None, show: bool):
         plt.close()
 
 
-def plot_series(df, t0_dt, title: str, output_path: str | None = None, show: bool = False):
+def plot_series(df, t0_dt, title: str, output_path: Optional[str] = None, show: bool = False):
     plt.figure()
     plt.plot(df["date"], df["value"])
     plt.axvline(t0_dt, linestyle="--")
@@ -22,7 +23,7 @@ def plot_series(df, t0_dt, title: str, output_path: str | None = None, show: boo
     _save_or_show(output_path, show)
 
 
-def plot_observed_vs_counterfactual(effect_df, t0_dt, title: str, output_path: str | None = None, show: bool = False):
+def plot_observed_vs_counterfactual(effect_df, t0_dt, title: str, output_path: Optional[str] = None, show: bool = False):
     plt.figure()
     plt.plot(effect_df["date"], effect_df["observed"], label="Observado")
     plt.plot(effect_df["date"], effect_df["counterfactual"], label="Contrafactual (ARIMA pre)")
@@ -34,7 +35,7 @@ def plot_observed_vs_counterfactual(effect_df, t0_dt, title: str, output_path: s
     _save_or_show(output_path, show)
 
 
-def plot_effect(effect_df, t0_dt, title: str, output_path: str | None = None, show: bool = False):
+def plot_effect(effect_df, t0_dt, title: str, output_path: Optional[str] = None, show: bool = False):
     plt.figure()
     plt.plot(effect_df["date"], effect_df["effect"], label="Efecto = Observado - Contrafactual")
     plt.axhline(0, linestyle="--")
