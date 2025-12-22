@@ -9,6 +9,13 @@ from src.pipeline.plots import (
     plot_effect,
     make_plot_paths,
 )
+from src.pipeline.backtesting import rolling_forecast_arima, compute_bt_metrics, plot_backtest
+from src.pipeline.placebo import (
+    sample_placebo_dates,
+    placebo_effects_arima_its,
+    plot_placebo_distribution,
+    placebo_p_value,
+)
 
 
 def run_pipeline(cfg: PipelineConfig) -> dict:
@@ -28,6 +35,62 @@ def run_pipeline(cfg: PipelineConfig) -> dict:
     # 5) Effect + summary
     effect_df = compute_effect(post, y_cf_post)
     summary = summarize_effect(effect_df)
+    
+    # ---------- Backtesting (pre) ----------
+    # rolling 1-step para validar capacidad predictiva en pre
+    bt_df = rolling_forecast_arima(
+        pre_df=pre[["date", "value"]],
+        fit_func=fit_arima,
+        order=cfg.arima_order,
+        start_train_size=252,  # ~1 año hábil
+        horizon=1,
+        step=5,  # cada 5 días para acelerar
+    )
+    bt_metrics = compute_bt_metrics(bt_df)
+    summary["backtest"] = bt_metrics
+
+    if cfg.save_plots:
+        # Reutiliza output_dir del config
+        bt_plot_path = f"{cfg.output_dir}/04_backtest_pre.png"
+        plot_backtest(bt_df, title=f"{cfg.series_id} | Backtest pre (rolling 1-step)", output_path=bt_plot_path)
+        summary["backtest_plot"] = bt_plot_path
+
+    # ---------- Placebo tests (temporal) ----------
+    # Placebos dentro del pre (falsificación)
+    placebo_dates = sample_placebo_dates(
+        pre_df=pre[["date", "value"]],
+        n_placebos=50,
+        min_pre_window_days=365,
+        min_post_window_days=90,
+        seed=42,
+    )
+
+    placebo_df = placebo_effects_arima_its(
+        full_df=df[["date", "value"]],
+        placebo_dates=placebo_dates,
+        fit_func=fit_arima,
+        forecast_func=forecast_counterfactual,
+        order=cfg.arima_order,
+        post_horizon_days=90,
+    )
+
+    # efecto real: promedio del effect_df (post real)
+    real_effect = float(effect_df["effect"].mean())
+    summary["real_effect_mean"] = real_effect
+
+    pv = placebo_p_value(placebo_df, real_effect)
+    summary["placebo_p_value_empirical"] = pv
+    summary["n_placebos_used"] = int(placebo_df.shape[0])
+
+    if cfg.save_plots:
+        placebo_plot_path = f"{cfg.output_dir}/05_placebo_distribution.png"
+        plot_placebo_distribution(
+            placebo_df,
+            real_effect=real_effect,
+            title=f"{cfg.series_id} | Placebo distribution vs real effect",
+            output_path=placebo_plot_path,
+        )
+        summary["placebo_plot"] = placebo_plot_path   
 
     # 6) Plots
     if cfg.save_plots:

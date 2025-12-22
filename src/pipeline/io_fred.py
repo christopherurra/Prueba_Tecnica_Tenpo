@@ -1,7 +1,10 @@
 import pandas as pd
 
 
-def read_fred_series(series_id: str) -> pd.DataFrame:
+def read_fred_series(series_id: str,
+            start_date: str = "2010-01-01",
+            end_date: str = "2022-12-31",
+            ) -> pd.DataFrame:
     """
     Lee una serie desde FRED usando fredgraph.csv (sin API key).
     Soporta formatos:
@@ -36,5 +39,12 @@ def read_fred_series(series_id: str) -> pd.DataFrame:
 
     out["date"] = pd.to_datetime(out["date"])
     out["value"] = pd.to_numeric(out["value"], errors="coerce")  # '.' -> NaN
+
+    # FILTRO TEMPORAL
+    start = pd.to_datetime(start_date)
+    end = pd.to_datetime(end_date)
+
+    out = out[(out["date"] >= start) & (out["date"] <= end)]
+
     out = out.dropna().sort_values("date").reset_index(drop=True)
     return out
